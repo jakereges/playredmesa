@@ -1031,5 +1031,45 @@ react/cjs/react-jsx-runtime.production.js:
 */
 
 </script>
+
+<!-- Red Mesa background music: Battle Drums (added by Jarvis) -->
+<script>
+(function () {
+  try {
+    var music = new Audio('battle-drums.mp3');
+    music.loop = true;
+    music.volume = 0.35;
+    music.preload = 'auto';
+    var started = false;
+    var muted = false;
+    function tryStart() {
+      if (started || muted) return;
+      var p = music.play();
+      if (p && typeof p.catch === 'function') {
+        p.then(function () { started = true; }).catch(function () { /* retry on next gesture */ });
+      } else {
+        started = true;
+      }
+    }
+    window.addEventListener('pointerdown', tryStart, true);
+    window.addEventListener('keydown', function (e) {
+      var k = (e.key || '').toLowerCase();
+      if (k === 'm') {
+        var t = e.target;
+        if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA')) return;
+        muted = !muted;
+        if (muted) { music.pause(); }
+        else { started = false; tryStart(); }
+        return;
+      }
+      tryStart();
+    }, true);
+    var hint = document.createElement('div');
+    hint.textContent = '\u266A Battle Drums \u2014 M: music on/off';
+    hint.style.cssText = 'position:fixed;left:10px;bottom:8px;z-index:9999;font:11px Arial,Helvetica,sans-serif;color:rgba(248,240,229,.55);pointer-events:none;letter-spacing:.4px;';
+    document.body.appendChild(hint);
+  } catch (err) { /* music is optional; game must run without it */ }
+})();
+</script>
 </body>
 </html>
